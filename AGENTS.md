@@ -42,7 +42,7 @@ QPHelper/
 - **系统关键应用永不建议退出**：Finder、loginwindow、systemuiserver。
 - **图标内存**：`IdleAppInfo` 不持有 `NSImage`，图标通过 `AppIconView` 按需查找。
 - **日志**：`logInfo`/`logDebug` 在 Release 构建中为 no-op，`logError` 保留。
-- **音频播放检测替代媒体白名单**：`AudioPlayingDetector` 通过 Core Audio 公开 API（`kAudioHardwarePropertyProcessObjectList` + `kAudioProcessPropertyIsRunningOutput`）实时查询哪些进程正在输出音频，`checkIdleApps` 跳过这些应用——后台放歌的播放器不会被建议退出，暂停后即恢复正常判定。纯属性查询无需任何权限。PID → Bundle ID 优先用 `proc_pidpath` 从可执行路径反推最外层 .app（覆盖 Chromium/Electron 的 Helper 进程，如 Chrome 播放网页视频），`NSRunningApplication` 仅作兜底。查询失败返回空集合，行为退化为纯时间判定。
+- **音频播放检测替代媒体白名单**：`AudioPlayingDetector` 通过 Core Audio 公开 API（`kAudioHardwarePropertyProcessObjectList` + `kAudioProcessPropertyIsRunningOutput`）实时查询哪些进程正在输出音频，`checkIdleApps` 跳过这些应用——后台放歌的播放器不会被建议退出；播放期间每次扫描都把该应用的 `lastActiveTime` 刷新为当前时间，暂停后从暂停时刻重新计时（而不是从上次切到前台算起）。纯属性查询无需任何权限。PID → Bundle ID 优先用 `proc_pidpath` 从可执行路径反推最外层 .app（覆盖 Chromium/Electron 的 Helper 进程，如 Chrome 播放网页视频），`NSRunningApplication` 仅作兜底。查询失败返回空集合，行为退化为纯时间判定。
 
 ## 调试
 

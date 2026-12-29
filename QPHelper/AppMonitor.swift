@@ -301,6 +301,13 @@ final class AppMonitor: ObservableObject {
                   !pendingQuitBundleIDs.contains(bundleID)  // 排除正在退出中的应用
             else { continue }
 
+            // 正在输出音频视为「活跃」：刷新最后活跃时间，
+            // 这样暂停播放后从暂停时刻开始计时，而不是从上次切到前台时算起
+            let isPlayingAudio = audioPlayingBundleIDs.contains(bundleID)
+            if isPlayingAudio {
+                lastActiveTime[bundleID] = now
+            }
+
             // 计算空闲时长 = 当前时间 - 最后活跃时间
             // ?? 是 nil 合并运算符：左边为 nil 时用右边的值
             let lastActive = lastActiveTime[bundleID] ?? now
@@ -315,7 +322,7 @@ final class AppMonitor: ObservableObject {
             tracked.append(info)
 
             // 正在输出音频的应用不判定为空闲（后台放歌的播放器不应被建议退出）
-            if audioPlayingBundleIDs.contains(bundleID) {
+            if isPlayingAudio {
                 logDebug("🎵 跳过正在播放音频的应用: \(info.appName)")
                 continue
             }
